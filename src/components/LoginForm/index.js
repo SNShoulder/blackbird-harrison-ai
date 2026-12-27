@@ -8,36 +8,28 @@ import Grid from '@mui/material/Grid';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import logo from '../../assets/logo.svg';
+import { getEmailError, getPasswordError } from './validation';
 
 
 export default function LoginForm() {
   const [showAlert, setShowAlert] = useState(false);
-  const validateForm = (event) => {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget);
-    const email = data.get('email');
-    const password = data.get('password');
-
-    // Add validation code here
-
-  }
+  const [errors, setErrors] = useState({ email: '', password: '' });
 
   const handleSubmit = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    console.log({
-      email: data.get('email'),
-      password: data.get('password'),
-    });
-    validateForm(event);
-    setShowAlert("Login Successful");
+    const emailError = getEmailError(data.get('email'));
+    const passwordError = getPasswordError(data.get('password'));
+
+    setErrors({ email: emailError, password: passwordError });
+    setShowAlert(!emailError && !passwordError ? 'Login Successful' : false);
   };
 
   return (
     <>
       {showAlert &&
         <Snackbar
-          open={showAlert}
+          open={Boolean(showAlert)}
           autoHideDuration={6000}
           onClose={() => setShowAlert(false)}
           message={showAlert}
@@ -83,6 +75,8 @@ export default function LoginForm() {
               required
               fullWidth
               id="email"
+              error={Boolean(errors.email)}
+              helperText={errors.email}
               label="Email Address"
               name="email"
               autoComplete="email"
@@ -96,6 +90,8 @@ export default function LoginForm() {
               label="Password"
               type="password"
               id="password"
+              error={Boolean(errors.password)}
+              helperText={errors.password}
               autoComplete="current-password"
             />
             <Button
